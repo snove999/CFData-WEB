@@ -368,7 +368,7 @@ onBeforeUnmount(() => {
     <footer class="app-footer">
       <a
         class="app-footer__link"
-        href="https://github.com/PoemMisty/CFData-WEB"
+        href="https://github.com/snove999/CFData-WEB"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="在 GitHub 上查看 CFData-WEB 仓库"

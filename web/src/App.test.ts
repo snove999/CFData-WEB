@@ -203,7 +203,7 @@ describe('App 外壳', () => {
   it('页脚提供指向仓库的 GitHub 链接', async () => {
     const wrapper = await mountApp()
     const link = wrapper.get('.app-footer__link')
-    expect(link.attributes('href')).toBe('https://github.com/PoemMisty/CFData-WEB')
+    expect(link.attributes('href')).toBe('https://github.com/snove999/CFData-WEB')
     expect(link.attributes('target')).toBe('_blank')
     expect(link.attributes('rel')).toContain('noopener')
     expect(link.attributes('rel')).toContain('noreferrer')
