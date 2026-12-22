@@ -1,4 +1,4 @@
-// Package main 是 CFData-WEB 的可执行程序入口与装配层。
+// Package app 是 CFData-WEB 的可执行程序入口与装配层。
 //
 // 职责：
 //   - 解析启动参数（监听地址、配置文件、Web 认证、会话时长等）；
@@ -7,4 +7,4 @@
 //
 // 本包只做装配与生命周期管理，不承载任何业务逻辑；业务实现位于 internal/ 各领域
 // 包。错误在启动阶段返回并由 main 打印后以非零码退出，运行期错误写日志。
-package main
+package app

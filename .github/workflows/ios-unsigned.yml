@@ -1,0 +1,56 @@
+name: iOS Unsigned IPA
+
+# 支持手动触发，以及推送到 ios-unsigned 分支时自动构建未签名 IPA。
+on:
+  push:
+    branches:
+      - ios-unsigned
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "应用版本号（留空自动读取最近 tag 或 dev）"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.27.4"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build unsigned IPA
+        env:
+          VERSION: ${{ inputs.version }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: bash scripts/build-ios-ipa.sh
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cfdata-web-ios-arm64-unsigned
+          path: dist/CFData-WEB-ios-arm64-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
