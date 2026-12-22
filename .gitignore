@@ -10,8 +10,15 @@
 /local.properties
 *.apk
 *.aab
+*.ipa
 *.keystore
 *.jks
+# iOS 构建期生成产物
+/ios/build/
+/ios/Frameworks/
+/ios/CFDataIOS.xcodeproj/
+/ios/Resources/assets/
+/ios/Resources/Info.plist
 internal/webui/dist/*
 !internal/webui/dist/.gitkeep
 coverage.out

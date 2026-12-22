@@ -70,3 +70,24 @@ func TestPath(t *testing.T) {
 		t.Fatalf("Path(filename) = %q，期望 %q", got, want)
 	}
 }
+
+// TestSetBaseDirOverride 验证显式设置和清除基准目录覆盖。
+func TestSetBaseDirOverride(t *testing.T) {
+	orig := BaseDir()
+	dir := filepath.Join(t.TempDir(), "sandbox", "..", "data")
+	SetBaseDir(dir)
+	t.Cleanup(func() { SetBaseDir("") })
+
+	want := filepath.Clean(dir)
+	if got := BaseDir(); got != want {
+		t.Fatalf("SetBaseDir 后 BaseDir() = %q，期望 %q", got, want)
+	}
+	if got, wantPath := Resolve(ConfigFilename), filepath.Join(want, ConfigFilename); got != wantPath {
+		t.Fatalf("SetBaseDir 后 Resolve() = %q，期望 %q", got, wantPath)
+	}
+
+	SetBaseDir("   ")
+	if got := BaseDir(); got != orig {
+		t.Fatalf("清除覆盖后 BaseDir() = %q，期望 %q", got, orig)
+	}
+}

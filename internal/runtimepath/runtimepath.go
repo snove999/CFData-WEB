@@ -5,7 +5,26 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 )
+
+var (
+	baseDirOverrideMu sync.RWMutex
+	baseDirOverride   string
+)
+
+// SetBaseDir 显式覆盖运行基准目录（如 iOS 应用沙盒可写数据目录）。
+//
+// 传入空串或纯空白时清除覆盖并恢复平台默认解析逻辑。并发安全。
+func SetBaseDir(dir string) {
+	trimmed := strings.TrimSpace(dir)
+	if trimmed != "" {
+		trimmed = filepath.Clean(trimmed)
+	}
+	baseDirOverrideMu.Lock()
+	baseDirOverride = trimmed
+	baseDirOverrideMu.Unlock()
+}
 
 // 运行期固定文件名常量，供各子包复用，避免拼写漂移。
 const (
@@ -17,12 +36,18 @@ const (
 
 // BaseDir 返回运行基准目录。
 //
-// 非 Android 平台优先使用 os.Executable() 所在目录；可执行文件路径不可用或为空时
-// 回退 os.Getwd()，再失败时返回 "."。Android 平台直接使用进程 cwd（由
-// MainActivity 切换到 filesDir），取不到时返回 "."。返回值始终非空，且已做
-// Clean；不保证目录一定存在或可写，写盘失败由调用方处理。每次调用重新读取进程
-// 状态，不缓存，因而并发安全。
+// 若调用方通过 SetBaseDir 显式设置了覆盖目录，优先返回该目录。
+// 否则非 Android/iOS 平台优先使用 os.Executable() 所在目录；可执行文件路径不可用
+// 或为空时回退 os.Getwd()，再失败时返回 "."。Android/iOS 平台直接使用进程 cwd
+// （由原生壳切换到可写目录），取不到时返回 "."。返回值始终非空，且已做 Clean；
+// 不保证目录一定存在或可写，写盘失败由调用方处理。并发安全。
 func BaseDir() string {
+	baseDirOverrideMu.RLock()
+	override := baseDirOverride
+	baseDirOverrideMu.RUnlock()
+	if override != "" {
+		return override
+	}
 	if dir := platformBaseDir(); dir != "" {
 		return dir
 	}
@@ -34,9 +59,8 @@ func BaseDir() string {
 
 // platformBaseDir 按运行平台解析基准目录；空串表示需要回退通用逻辑。
 func platformBaseDir() string {
-	if runtime.GOOS == "android" {
-		// Android 的进程 cwd 由 MainActivity 切换到 filesDir；此时不依赖可执行文件
-		// 路径（libcfdata.so 位于只读/非预期目录）。
+	if runtime.GOOS == "android" || runtime.GOOS == "ios" {
+		// 移动端应用包内的可执行文件目录只读，基准目录改为进程 cwd（可写数据目录）。
 		wd, err := os.Getwd()
 		if err != nil || strings.TrimSpace(wd) == "" {
 			return ""
