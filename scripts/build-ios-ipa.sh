@@ -33,7 +33,8 @@ fi
 echo "==> 3/6 Install gomobile/gobind and build CFDataMobile.xcframework"
 go install "golang.org/x/mobile/cmd/gomobile@${GOMOBILE_VERSION}"
 go install "golang.org/x/mobile/cmd/gobind@${GOMOBILE_VERSION}"
-export PATH="$(go env GOPATH)/bin:$PATH"
+GOPATH_BIN="$(go env GOPATH)/bin"
+export PATH="${GOPATH_BIN}:$PATH"
 gomobile init
 
 mkdir -p "$IOS_DIR/Frameworks"
