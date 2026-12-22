@@ -1,7 +1,10 @@
 name: iOS Unsigned IPA
 
-# 仅手动触发，避免每次推送无谓消耗 macOS runner 分钟数。
+# 支持手动触发，以及推送到 ios-unsigned 分支时自动构建未签名 IPA。
 on:
+  push:
+    branches:
+      - ios-unsigned
   workflow_dispatch:
     inputs:
       version:
